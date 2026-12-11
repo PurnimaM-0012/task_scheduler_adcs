@@ -29,8 +29,8 @@
 /* One name per task. TASK_COUNT, last, is the number of tasks. */
 typedef enum
 {
-  TASK_BMI088_START = 0,
-  TASK_SCH16T_START,
+  TASK_BMI088_READ = 0,
+  TASK_SCH16T_READ,
   TASK_RM3100_START,
   TASK_MMC5983_START,
   TASK_RM3100_COLLECT,
@@ -38,7 +38,6 @@ typedef enum
   TASK_TEMPERATURES,
   TASK_CALIBRATION,
   TASK_STORAGE,
-  TASK_MASTER_LINK,
   TASK_WATCHDOG,
   TASK_COUNT
 } task_id_t;
@@ -75,13 +74,14 @@ _Static_assert((10U % TICK_MS) == 0U, "TICK_MS must divide 10 ms exactly");
 /* USER CODE BEGIN PV */
 static volatile uint32_t g_tick_count;   /* ticks so far; written by SysTick only */
 static uint32_t g_ticks_handled;         /* ticks the main loop has dealt with    */
+static uint32_t g_task_runs[TASK_COUNT]; /* how often each task has run           */
 
 /* The schedule. Row order is the run order within a tick. */
 static const task_entry_t k_task_table[TASK_COUNT] =
 {
   /* id                    period         offset             */
-  { TASK_BMI088_START,     PERIOD_100HZ,  0U                 },
-  { TASK_SCH16T_START,     PERIOD_100HZ,  0U                 },
+  { TASK_BMI088_READ,     PERIOD_100HZ,  0U                 },
+  { TASK_SCH16T_READ,     PERIOD_100HZ,  0U                 },
   { TASK_RM3100_START,     PERIOD_1HZ,    0U                 },
   { TASK_MMC5983_START,    PERIOD_1HZ,    0U                 },
   { TASK_RM3100_COLLECT,   PERIOD_1HZ,    MAG_COLLECT_OFFSET },
@@ -89,7 +89,6 @@ static const task_entry_t k_task_table[TASK_COUNT] =
   { TASK_TEMPERATURES,     PERIOD_1HZ,    TEMP_OFFSET        },
   { TASK_CALIBRATION,      PERIOD_100HZ,  0U                 },
   { TASK_STORAGE,          PERIOD_100HZ,  0U                 },
-  { TASK_MASTER_LINK,      PERIOD_100HZ,  0U                 },
   { TASK_WATCHDOG,         PERIOD_100HZ,  0U                 }
 };
 /* USER CODE END PV */
@@ -151,6 +150,95 @@ static bool schedule_is_valid(void)
   return valid;
 }
 
+/* ---- Tasks. Empty for now. Rule: never wait inside a task. ---- */
+
+static void task_bmi088_read(void)
+{
+  /* PLACEHOLDER: pick up the last sample, start the next transfer */
+}
+
+static void task_sch16t_read(void)
+{
+  /* PLACEHOLDER: pick up the last sample, start the next transfer */
+}
+
+static void task_rm3100_start(void)
+{
+  /* PLACEHOLDER: start one measurement */
+}
+
+static void task_mmc5983_start(void)
+{
+  /* PLACEHOLDER: start one measurement */
+}
+
+static void task_rm3100_collect(void)
+{
+  /* PLACEHOLDER: read the result if it is ready */
+}
+
+static void task_mmc5983_collect(void)
+{
+  /* PLACEHOLDER: read the result if it is ready */
+}
+
+static void task_temperatures(void)
+{
+  /* PLACEHOLDER: read all temperature sensors */
+}
+
+static void task_calibration(void)
+{
+  /* PLACEHOLDER: one short calibration step */
+}
+
+static void task_storage(void)
+{
+  /* PLACEHOLDER: send data towards the FRAM */
+}
+
+static void task_watchdog(void)
+{
+  /* PLACEHOLDER: refresh the watchdog */
+}
+
+/* ---- Dispatcher ---- */
+
+/* Call the function that belongs to one task ID. A switch is used instead of
+ * function pointers. */
+static void run_task(task_id_t id)
+{
+  switch (id)
+  {
+    case TASK_BMI088_READ:     task_bmi088_read();     break;
+    case TASK_SCH16T_READ:     task_sch16t_read();     break;
+    case TASK_RM3100_START:    task_rm3100_start();    break;
+    case TASK_MMC5983_START:   task_mmc5983_start();   break;
+    case TASK_RM3100_COLLECT:  task_rm3100_collect();  break;
+    case TASK_MMC5983_COLLECT: task_mmc5983_collect(); break;
+    case TASK_TEMPERATURES:    task_temperatures();    break;
+    case TASK_CALIBRATION:     task_calibration();     break;
+    case TASK_STORAGE:         task_storage();         break;
+    case TASK_WATCHDOG:        task_watchdog();        break;
+    default:                   /* not a task */        break;
+  }
+}
+
+/* Run every task that is due on this tick, in table order. */
+static void run_tick(uint32_t tick)
+{
+  uint32_t i;
+
+  for (i = 0U; i < (uint32_t)TASK_COUNT; i++)
+  {
+    if ((tick % k_task_table[i].period_ticks) == k_task_table[i].offset_ticks)
+    {
+      run_task(k_task_table[i].id);
+      g_task_runs[i]++;
+    }
+  }
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -197,7 +285,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     if (tick_pending())
     {
-      /* Step 3: the dispatcher runs the due tasks here. */
+      run_tick(g_ticks_handled - 1U);      /* first tick is number 0 */
     }
     else
     {

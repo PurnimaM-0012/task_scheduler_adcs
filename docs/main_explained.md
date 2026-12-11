@@ -47,3 +47,15 @@ Data only; nothing runs yet (the dispatcher is step 3).
 
 A task is due when `tick % period == offset`.
 Temperatures at 1 Hz and the 20 ms magnetometer wait are assumptions.
+
+## Step 3: the dispatcher
+| Code | Purpose |
+|---|---|
+| `task_..._()` functions | One empty function per task, filled in later |
+| `run_task(id)` | `switch` that calls the function for a task ID |
+| `run_tick(tick)` | Walks the table in order; runs a row when `tick % period == offset` |
+| `g_task_runs[]` | Run count per task, to watch in the debugger |
+| `run_tick(g_ticks_handled - 1U)` | `tick_pending` has already counted this tick, so subtract 1: the first tick is 0 |
+
+Changed in this step: gyro tasks renamed to `..._READ`; master link task removed
+for now (it must come back when the SPI link to the master is defined).

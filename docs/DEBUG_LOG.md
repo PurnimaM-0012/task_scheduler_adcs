@@ -27,3 +27,13 @@ Checked: `-Wall -Wextra -Werror -Wconversion` clean; project links; PC test
 1000 ticks.
 
 Not checked: not run on hardware.
+
+## 2026-12-11: step 3, dispatcher
+
+Added: empty task functions, `run_task`, `run_tick`, `g_task_runs`. Renamed the
+gyro tasks to READ. Removed the master link task for now.
+
+Checked: `-Wall -Wextra -Werror -Wconversion` clean; project links; PC test
+(temporary): run counts and run order over 1000 ticks.
+
+Not checked: not run on hardware.
