@@ -18,7 +18,6 @@ another in a fixed order, and none can interrupt another.
 | Scheduler data structure: holds the relevant information about each task | `task_entry_t` rows in `k_task_table` |
 | Initialisation function: sets up the timer interrupt that decides when tasks run | `HAL_Init()` starts SysTick, so no separate function is needed |
 | Interrupt service routine | `SysTick_Handler`, which calls `HAL_IncTick` |
-| Function that adds tasks to the scheduler | Not needed: the table is fixed at build time |
 | Dispatcher: leads to the execution of tasks | `run_tick()` and `run_task()`, called from the main loop |
 
 ## Tick source
