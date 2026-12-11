@@ -53,15 +53,17 @@ typedef struct
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define TICK_MS   (10U)   /* length of one scheduler tick, in milliseconds */
+#define TICK_MS   (1U)    /* length of one scheduler tick, in milliseconds */
 
 /* Periods and delays: written in milliseconds, converted to ticks. */
 #define PERIOD_100HZ        (10U / TICK_MS)
 #define PERIOD_1HZ          (1000U / TICK_MS)
-#define MAG_COLLECT_OFFSET  (20U / TICK_MS)    /* 20 ms after the start   */
-#define TEMP_OFFSET         (500U / TICK_MS)   /* away from the mag ticks */
+#define PERIOD_MAG          (27U / TICK_MS)    /* 27 ms = 37.04 Hz        */
+#define MAG_COLLECT_OFFSET  (12U / TICK_MS)    /* 12 ms after the start   */
 
 _Static_assert((10U % TICK_MS) == 0U, "TICK_MS must divide 10 ms exactly");
+_Static_assert((27U % TICK_MS) == 0U, "TICK_MS must divide 27 ms exactly");
+_Static_assert((12U % TICK_MS) == 0U, "TICK_MS must divide 12 ms exactly");
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -82,11 +84,11 @@ static const task_entry_t k_task_table[TASK_COUNT] =
   /* id                    period         offset             */
   { TASK_BMI088_READ,     PERIOD_100HZ,  0U                 },
   { TASK_SCH16T_READ,     PERIOD_100HZ,  0U                 },
-  { TASK_RM3100_START,     PERIOD_1HZ,    0U                 },
-  { TASK_MMC5983_START,    PERIOD_1HZ,    0U                 },
-  { TASK_RM3100_COLLECT,   PERIOD_1HZ,    MAG_COLLECT_OFFSET },
-  { TASK_MMC5983_COLLECT,  PERIOD_1HZ,    MAG_COLLECT_OFFSET },
-  { TASK_TEMPERATURES,     PERIOD_1HZ,    TEMP_OFFSET        },
+  { TASK_RM3100_START,     PERIOD_MAG,    0U                 },
+  { TASK_MMC5983_START,    PERIOD_MAG,    0U                 },
+  { TASK_RM3100_COLLECT,   PERIOD_MAG,    MAG_COLLECT_OFFSET },
+  { TASK_MMC5983_COLLECT,  PERIOD_MAG,    MAG_COLLECT_OFFSET },
+  { TASK_TEMPERATURES,     PERIOD_1HZ,    0U                 },
   { TASK_CALIBRATION,      PERIOD_100HZ,  0U                 },
   { TASK_STORAGE,          PERIOD_100HZ,  0U                 },
   { TASK_WATCHDOG,         PERIOD_100HZ,  0U                 }
